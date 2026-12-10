@@ -28,6 +28,9 @@ let isLoading = false;
 const API_BASE = "https://api.globalping.io/v1";
 
 async function setup() {
+  //cursor
+  cursor("cursor.png", 0, 0);
+
   panelFont = await loadFont(panelFontPath);
   bgm = await loadSound("stick_bug.mp3");
   
