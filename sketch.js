@@ -28,13 +28,15 @@ let isLoading = false;
 const API_BASE = "https://api.globalping.io/v1";
 
 async function setup() {
-  //cursor
-  cursor("cursor.png", 0, 0);
-
   panelFont = await loadFont(panelFontPath);
   bgm = await loadSound("stick_bug.mp3");
   
   createCanvas(windowWidth, windowHeight, WEBGL);
+
+  // canvas 建立後才能把自訂游標套用到它。
+  // cursor.png 是 19 x 27，因此 (0, 0) 是左上角的點擊位置。
+  cursor("cursor.png", 0, 0);
+
   access = await loadJSON("select_ip.json");
 
   targetIP = access[int(random(0, 5))].client_ip;
