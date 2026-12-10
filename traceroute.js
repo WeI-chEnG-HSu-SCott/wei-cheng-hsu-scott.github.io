@@ -160,7 +160,7 @@ async function parseMeasurement(data) {
 
     let location = null;
     if (curHop.resolvedAddress) {
-      //location = await getLocation(curHop.resolvedAddress);
+      location = await getLocation(curHop.resolvedAddress);
       await delay(5000);
     } 
     routeData.push({
@@ -173,4 +173,13 @@ async function parseMeasurement(data) {
     });
   }
   console.log("Parsed route:", routeData, routeData.length);
+  if(routeData[routeData.length - 1].ip !== targetIP){
+    console.log("Fail hop");
+    green = 'rgb(255, 44, 44)'
+    loadmode = -2;
+  }else{
+    console.log("Success hop");
+    green = 'rgb(85, 85, 255)'
+    loadmode = 2;
+  }
 }

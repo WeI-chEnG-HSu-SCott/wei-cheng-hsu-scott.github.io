@@ -34,14 +34,36 @@ function drawPanel() {
         }
     }
 
-    let panelLines = [
-        "Next Hop: " + nextHop,
-        "Round-Trip Time: " + roundTripTime,
-        "City: " + city,
-        "Country: " + country,
-        "Latitude: " + latitude,
-        "Longitude: " + longitude
-    ];
+    let panelLines;
+
+    // loadmode -2 代表 traceroute 在可取得的 hop 內沒有到達 targetIP。
+    if (loadmode === -2) {
+        panelLines = [
+            "This hopping is so far.",
+            "He gave up:(",
+            "Current IP: " + nextHop,
+            "Target IP: " + targetIP
+        ];
+    } else if (loadmode === 2) {
+        panelLines = [
+            "Next Hop: " + nextHop,
+            "Yeh! He made this trip!",
+            "City: " + city,
+            "Country: " + country,
+            "Latitude: " + latitude,
+            "Longitude: " + longitude
+        ];
+    } else {
+        // loadmode 0：traceroute 進行中，保留原本的 RTT 資訊。
+        panelLines = [
+            "Next Hop: " + nextHop,
+            "Round-Trip Time: " + roundTripTime,
+            "City: " + city,
+            "Country: " + country,
+            "Latitude: " + latitude,
+            "Longitude: " + longitude
+        ];
+    }
 
     let lineSpacing = (panelHeight - panelPadding * 2) / panelLines.length;
 

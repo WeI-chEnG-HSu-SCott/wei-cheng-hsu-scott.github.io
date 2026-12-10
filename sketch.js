@@ -33,9 +33,9 @@ async function setup() {
   bgm.loop(true);
   bgm.play();
   createCanvas(windowWidth, windowHeight, WEBGL);
-  access = await loadJSON("access_crawlers.json");
+  access = await loadJSON("select_ip.json");
 
-  targetIP = "8.8.8.8"
+  targetIP = access[int(random(0, 5))].client_ip;
 
   targetVector = createVector(0, 0, 0);
   twistVector = createVector(0, 0, 0);

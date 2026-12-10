@@ -8,27 +8,31 @@ let ringCount = 30;
 let pointCount = 24;
 let tunnelRadius = 650;
 let ringDistance = 300;
+let lengthCount = 0;
 
 function calcuVector(){
-    if(routeData[routeData.length-1].location != undefined){
-    if(routeData[routeData.length-1].location.error != true){
-      let curX = routeData[routeData.length-1].location.longitude;
-      let curY = routeData[routeData.length-1].location.latitude;
-      if(curX != x && curY != y){
-        targetVector.set(Math.tanh((curX-x)*vectorWeight/2), Math.tanh((curY-y)*vectorWeight), 0)
-        x = curX;
-        y = curY;
-        console.log(targetVector);
-      }
+    if(lengthCount < routeData.length){
+        if(routeData[routeData.length-1].location != undefined){
+            if(routeData[routeData.length-1].location.error != true){
+                let curX = routeData[routeData.length-1].location.longitude;
+                let curY = routeData[routeData.length-1].location.latitude;
+                    targetVector.set(atan((curX-x)*vectorWeight/HALF_PI), atan((curY-y)*vectorWeight/HALF_PI), 0)
+                    x = curX;
+                    y = curY;
+                    lengthCount++;
+                    console.log(targetVector);
+
+            }
+        }
     }
-  }
+    
   let lerpX = lerp(twistVector.x, targetVector.x, transformSpeed);
   let lerpY = lerp(twistVector.y, targetVector.y, transformSpeed);
   twistVector.set(lerpX, lerpY, 0);
 }
 
 function drawTunnel(){
-    stroke(0, 255, 55);
+    stroke(green);
     strokeWeight(3);
     noFill();
 
