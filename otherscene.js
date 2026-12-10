@@ -95,6 +95,8 @@ function mousePressed() {
         let clickDistance = dist(mouseX, mouseY, currentDot.x, currentDot.y);
         if (clickDistance <= startDotRadius) {
             loadmode = 0;
+            bgm.loop(true);
+            bgm.play();
             runTraceroute(targetIP);
             return;
         }

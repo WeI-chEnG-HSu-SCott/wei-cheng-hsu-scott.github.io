@@ -30,8 +30,7 @@ const API_BASE = "https://api.globalping.io/v1";
 async function setup() {
   panelFont = await loadFont(panelFontPath);
   bgm = await loadSound("stick_bug.mp3");
-  bgm.loop(true);
-  bgm.play();
+  
   createCanvas(windowWidth, windowHeight, WEBGL);
   access = await loadJSON("select_ip.json");
 
