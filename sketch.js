@@ -1,132 +1,71 @@
-//rotate 3D
-let groundRate = 0.05;
-let lowestY = -Infinity;
-let angleY;
-let angleZ;
-let retSpeedZ = 0.08;
-let retSpeedY = 0.002;
-let shaking = 0;
-let shaking_speed = 0.1;
-let stoneReSize = 0;
-let stoneReSize_speed = 0.001;
+let access;
+let targetIP;
+let loadmode = 1;
 
-//3D
-let stone;
-let mountain;
-let groundTexture;
+//color map
+let green;
+
+//drawing
+let x;
+let y;
+let z;
+
+//bee
+let bee;
+
+//font
+let panelFontPath = "PressStart2P-Regular.ttf";
+let panelFont;
 
 //sound
-let player;
-let distortion;
-let panner;
-let volume;
-let volumeChange = 0;
-let volumeChange_speed = 0.01;
-let panNum = 0;
-let panNum_speed = 3;
+let bgm;
 
+let routeData = [];
+let probeInfo = null;
+
+let isLoading = false;
+
+const API_BASE = "https://api.globalping.io/v1";
 
 async function setup() {
+  panelFont = await loadFont(panelFontPath);
+  bgm = await loadSound("stick_bug.mp3");
+  bgm.loop(true);
+  bgm.play();
   createCanvas(windowWidth, windowHeight, WEBGL);
-  stone = await loadModel("stone.obj", true);
-  mountain = await loadModel("mountain.obj", true);
-  groundTexture = await loadImage("ground.jpg");
-  angleY = 0;
-  angleZ = 0;
+  access = await loadJSON("access_crawlers.json");
 
-  //sound
-  player = new Tone.Player({
-    url: "sound.mp3",
-    reverse: true,
-    loop: true,
-    autostart: false,
-  });
-  distortion = new Tone.Distortion({
-    distortion: 0,
-    wet: 1,
-    oversample: "4x",
-  })
-  panner = new Tone.Panner(panNum);
-  volume = new Tone.Volume(-20);
-  player.connect(distortion);
-  distortion.connect(panner);
-  panner.connect(volume);
-  volume.toDestination();
-  await player.load("sound.mp3");
+  targetIP = "8.8.8.8"
+
+  targetVector = createVector(0, 0, 0);
+  twistVector = createVector(0, 0, 0);
+  x = 40.69370;
+  y = -73.96353;
+  z = 0;
+
+  //bee
+  bee = await loadModel("bee.obj", true);
+
+  //def color
+  green = 'rgb(0, 204, 0)';
 }
 
 function draw() {
-  //sound
-  volume.volume.value = -20+volumeChange;
-  
-  lowestY = -Infinity;
+
   background(0);
-  translate(0, 100);
-  
-  //move
-  if(keyIsPressed == true){
-    move();
+
+  fill(green);
+
+  if (loadmode == 1) {
+    startscreen();
+    return;
+  } else if (routeData.length === 0) {
+    loadscreen();
+    return;
   }
-  if (!keyIsDown(UP_ARROW) && !keyIsDown(DOWN_ARROW)) {
-    angleY = lerp(angleY, 0, retSpeedY);
-    distortion.distortion = lerp(distortion.distortion, 0, 0.005);
-    shaking = lerp(shaking, 0, 0.01);
-    stoneReSize = lerp(stoneReSize, 0, 0.01);
-    volumeChange = lerp(volumeChange, 0, 0.01);
-    if(player.reverse === false){
-      player.stop();
-      player.reverse = true;
-      player.start();
-    } 
-  }
-  if (!keyIsDown(LEFT_ARROW) && !keyIsDown(RIGHT_ARROW)) {
-    angleZ = lerp(angleZ, 0, retSpeedZ);
-    panner.pan.rampTo(0, 3);
-  }
-  
-  //stone
-  gotRotate();
-  push();
-  scale(1+stoneReSize);
-  translate(0, -lowestY);
-  rotateZ(angleZ);
-  rotateX(angleY);
-  fill(0);
-  strokeWeight(1);
-  stroke('rgb(0, 204, 0)');
-  model(stone);
-  pop();
-
-
-  //mountain
-  push();
-  texture(groundTexture);
-  strokeWeight(1);
-  stroke('rgb(0, 204, 0)');
-  scale(30, -30);
-  translate(0, 1, -900);
-  model(mountain);
-  pop();  
-
-  //floor
-  push();
-  texture(groundTexture);
-  strokeWeight(7);
-  stroke('rgb(0, 204, 0)');
-  translate(0, 1900, -600);
-  rotateZ(-angleZ * groundRate);
-  rotateX(-angleY * groundRate);
-  sphere(2000);
-  pop();
-
-  //sky
-  push();
-  //fill(0);
-  texture(groundTexture);
-  strokeWeight(7);
-  stroke('rgb(0, 204, 0)');
-  translate(0+random(-shaking, shaking), 1900+random(-shaking, shaking), -600);
-  rotateX(-angleY * groundRate);
-  sphere(5000);
-  pop();
+  calcuVector();
+  drawBee();
+  drawTunnel();
+  drawPanel();
 }
+
